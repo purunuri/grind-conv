@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>그라인더 분쇄도 변환기 (E80 · C3S · C40)</title>
+  <style>
+    :root {
+      --bg: #f6f4f0;
+      --card: #ffffff;
+      --primary: #4a3525;
+      --accent: #c87d4b;
+      --text: #222222;
+      --muted: #6e6862;
+      --border: #e5dfd7;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 8px 24px rgba(74, 53, 37, 0.08);
+    }
+    h1 {
+      font-size: 1.3rem;
+      margin: 0 0 6px;
+      color: var(--primary);
+      text-align: center;
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .control-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+    .grinder-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tab-btn {
+      padding: 10px 6px;
+      border: 1.5px solid var(--border);
+      background: #faf9f7;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .current-val {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .step-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .step-btn:active { background: #f0ebe3; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .brew-badge {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      padding: 10px;
+      background: #fdf6ee;
+      border: 1px solid #f0dcc4;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #9c5828;
+      margin-bottom: 20px;
+    }
+    .result-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .result-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: #faf8f5;
+      border: 1px solid var(--border);
+    }
+    .result-card.highlight {
+      border: 1.5px solid var(--accent);
+      background: #fffaf4;
+    }
+    .grinder-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary);
+    }
+    .grinder-desc {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .grinder-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .note {
+      margin-top: 18px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>☕ 분쇄도 변환기</h1>
+    <div class="subtitle">홀츠클로츠 E80 · 타임모어 C3S · 코만단테 C40</div>
+
+    <div class="control-group">
+      <label>기준 그라인더 선택</label>
+      <div class="grinder-tabs">
+        <button class="tab-btn active" data-grinder="e80">홀츠클로츠 E80</button>
+        <button class="tab-btn" data-grinder="c3s">타임모어 C3S</button>
+        <button class="tab-btn" data-grinder="c40">코만단테 C40</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <div class="slider-header">
+        <label style="margin:0;">클릭 / 스텝 조절</label>
+        <span class="current-val" id="displayVal">35 스텝</span>
+      </div>
+      <div class="step-controls">
+        <button class="step-btn" id="minusBtn">-</button>
+        <input type="range" id="clickSlider" min="4" max="75" value="35" step="1" />
+        <button class="step-btn" id="plusBtn">+</button>
+      </div>
+    </div>
+
+    <div class="brew-badge" id="brewGuide">핸드드립 (일반/중약배전) 추천 구간</div>
+
+    <div class="result-grid">
+      <div class="result-card highlight" id="card-e80">
+        <div>
+          <div class="grinder-name">홀츠클로츠 E80</div>
+          <div class="grinder-desc">스텝당 약 22μm 기준</div>
+        </div>
+        <div class="grinder-value" id="val-e80">35 스텝</div>
+      </div>
+
+      <div class="result-card" id="card-c3s">
+        <div>
+          <div class="grinder-name">타임모어 C3S</div>
+          <div class="grinder-desc">클릭당 약 48μm 기준</div>
+        </div>
+        <div class="grinder-value" id="val-c3s">16 클릭</div>
+      </div>
+
+      <div class="result-card" id="card-c40">
+        <div>
+          <div class="grinder-name">코만단테 C40</div>
+          <div class="grinder-desc">클릭당 약 30μm 기준</div>
+        </div>
+        <div class="grinder-value" id="val-c40">25 클릭</div>
+      </div>
+
+      <div class="result-card">
+        <div>
+          <div class="grinder-name">예상 입자 크기</div>
+          <div class="grinder-desc">평균 미크론(μm) 환산치</div>
+        </div>
+        <div class="grinder-value" id="val-micron" style="color:var(--accent);">770 μm</div>
+      </div>
+    </div>
+
+    <div class="note">
+      * 기종별 영점 세팅과 버(Burr) 특성에 따른 근사치입니다.<br>
+      * E80은 코니컬 버 특성상 35스텝 이상에서 미분이 늘 수 있으므로 추출 속도에 따라 ±2~3스텝 조절하세요.
+    </div>
+  </div>
+
+  <script>
+    const specs = {
+      e80: { name: "홀츠클로츠 E80", unit: "스텝", min: 4, max: 75, defaultVal: 35, toMicron: v => v * 22, fromMicron: m => Math.round(m / 22) },
+      c3s: { name: "타임모어 C3S", unit: "클릭", min: 6, max: 30, defaultVal: 16, toMicron: v => v * 48, fromMicron: m => Math.round(m / 48) },
+      c40: { name: "코만단테 C40", unit: "클릭", min: 8, max: 45, defaultVal: 25, toMicron: v => v * 30.5, fromMicron: m => Math.round(m / 30.5) }
+    };
+
+    let currentGrinder = "e80";
+    const slider = document.getElementById("clickSlider");
+    const displayVal = document.getElementById("displayVal");
+    const brewGuide = document.getElementById("brewGuide");
+
+    function getBrewMethod(micron) {
+      if (micron < 390) return "에스프레소 추천 구간 (E80 4클릭 미만 주의)";
+      if (micron < 610) return "모카포트 · 에어로프레스 추천 구간";
+      if (micron < 860) return "핸드드립 · 푸어오버 (중약배전/일반) 구간";
+      if (micron < 1060) return "핸드드립 (강배전 · 굵은 입자) 구간";
+      return "프렌치프레스 · 콜드브루 추천 구간";
+    }
+
+    function updateUI() {
+      const val = Number(slider.value);
+      const spec = specs[currentGrinder];
+      displayVal.textContent = `${val} ${spec.unit}`;
+
+      const micron = Math.round(spec.toMicron(val));
+      document.getElementById("val-e80").textContent = `${specs.e80.fromMicron(micron)} 스텝`;
+      document.getElementById("val-c3s").textContent = `${specs.c3s.fromMicron(micron)} 클릭`;
+      document.getElementById("val-c40").textContent = `${specs.c40.fromMicron(micron)} 클릭`;
+      document.getElementById("val-micron").textContent = `약 ${micron} μm`;
+      brewGuide.textContent = getBrewMethod(micron);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        document.querySelectorAll(".result-card").forEach(c => c.classList.remove("highlight"));
+        currentGrinder = btn.dataset.grinder;
+        document.getElementById(`card-${currentGrinder}`).classList.add("highlight");
+
+        const spec = specs[currentGrinder];
+        slider.min = spec.min;
+        slider.max = spec.max;
+        slider.value = spec.defaultVal;
+        updateUI();
+      });
+    });
+
+    slider.addEventListener("input", updateUI);
+    document.getElementById("minusBtn").addEventListener("click", () => {
+      slider.value = Math.max(Number(slider.min), Number(slider.value) - 1);
+      updateUI();
+    });
+    document.getElementById("plusBtn").addEventListener("click", () => {
+      slider.value = Math.min(Number(slider.max), Number(slider.value) + 1);
+      updateUI();
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
